@@ -1,8 +1,7 @@
 <span>[ English | <a href="README_zh.md">中文</a> ]</span>
 # Basement Renovator
-
-- Basement Renovator is a 3rd-party *[Binding of Isaac: Repentance](https://store.steampowered.com/app/1426300/The_Binding_of_Isaac_Repentance/)* room and level editor.
-  - It will also edit [Afterbirth+](https://store.steampowered.com/app/570660/The_Binding_of_Isaac_Afterbirth/), [Afterbirth](https://store.steampowered.com/app/401920/The_Binding_of_Isaac_Afterbirth/), and [Rebirth](https://store.steampowered.com/app/250900/The_Binding_of_Isaac_Rebirth/) rooms.
+- Basement Renovator is a 3rd-party *[Binding of Isaac: Repentance+](https://store.steampowered.com/app/3353470/The_Binding_of_Isaac_Repentance/)* room and level editor.
+  - It will also edit [Repentance](https://store.steampowered.com/app/1426300/The_Binding_of_Isaac_Repentance/), [Afterbirth+](https://store.steampowered.com/app/570660/The_Binding_of_Isaac_Afterbirth/), [Afterbirth](https://store.steampowered.com/app/401920/The_Binding_of_Isaac_Afterbirth/), and [Rebirth](https://store.steampowered.com/app/250900/The_Binding_of_Isaac_Rebirth/) rooms.
 - It makes it easy to create rooms and is even used by the game's official staff.
 - It is open-source and written in [Python 3](https://www.python.org/).
 - It was originally written by [Chronometrics](http://www.chronometry.ca/) and is now supported by [budjmt](https://github.com/budjmt).
