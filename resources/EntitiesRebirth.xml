@@ -346,11 +346,11 @@
         <tag>NoBlockDoors</tag>
       </entity>
       <group Name="Shopkeepers">
-          <defaults>
-            <entity>
-              <tag>NoBlockDoors</tag>
-            </entity>
-          </defaults>
+        <defaults>
+          <entity>
+            <tag>NoBlockDoors</tag>
+          </entity>
+        </defaults>
         <entity BaseHP="5" ID="17" Image="Entities/17.0.0 - Keeper.png" Name="Keeper" Subtype="0" Variant="0" />
         <entity BaseHP="5" ID="17" Image="Entities/17.1.0 - Hanging Keeper.png" Name="Hanging Keeper" PlaceVisual="0,-13/26" Subtype="0" Variant="1" />
         <entity BaseHP="5" ID="17" Image="Entities/17.2.0 - Error Room Keeper.png" Name="Error Room Keeper" PlaceVisual="-13/26,0" Subtype="0" Variant="2" />
@@ -614,7 +614,7 @@
   </group>
 
   <group Name="Caves Obstacles">
-     <entity BaseHP="100" ID="235" Image="Entities/235.0.0 - Gaping Maw.png" Name="Gaping Maw" Subtype="0" Variant="0" />
+    <entity BaseHP="100" ID="235" Image="Entities/235.0.0 - Gaping Maw.png" Name="Gaping Maw" Subtype="0" Variant="0" />
   </group>
 
   <group Name="Catacombs Enemies">
@@ -876,10 +876,10 @@
           <tag>BrimstoneHeads</tag>
         </entity>
       </defaults>
-    <entity BaseHP="1" ID="203" Image="Entities/203.0.0 - Brimstone Head.png" Name="Brimstone Head (Left)" Subtype="0" Variant="0" MirrorX="203.0.2" />
-    <entity BaseHP="1" ID="203" Image="Entities/203.0.1 - Brimstone Head.png" Name="Brimstone Head (Up)" Subtype="1" Variant="0" MirrorY="203.0.3" />
-    <entity BaseHP="1" ID="203" Image="Entities/203.0.2 - Brimstone Head.png" Name="Brimstone Head (Right)" Subtype="2" Variant="0" MirrorX="203.0.0" />
-    <entity BaseHP="1" ID="203" Image="Entities/203.0.3 - Brimstone Head.png" Name="Brimstone Head (Down)" Subtype="3" Variant="0" MirrorY="203.0.1" />
+      <entity BaseHP="1" ID="203" Image="Entities/203.0.0 - Brimstone Head.png" Name="Brimstone Head (Left)" Subtype="0" Variant="0" MirrorX="203.0.2" />
+      <entity BaseHP="1" ID="203" Image="Entities/203.0.1 - Brimstone Head.png" Name="Brimstone Head (Up)" Subtype="1" Variant="0" MirrorY="203.0.3" />
+      <entity BaseHP="1" ID="203" Image="Entities/203.0.2 - Brimstone Head.png" Name="Brimstone Head (Right)" Subtype="2" Variant="0" MirrorX="203.0.0" />
+      <entity BaseHP="1" ID="203" Image="Entities/203.0.3 - Brimstone Head.png" Name="Brimstone Head (Down)" Subtype="3" Variant="0" MirrorY="203.0.1" />
     </group>
   </group>
 
@@ -1122,22 +1122,22 @@
     <entity BaseHP="600" Armor="15" ID="274" Image="Entities/274.2.0 - Mega Satan's Left Hand.png" Name="Mega Satan's Left Hand" Subtype="0" Variant="2" MirrorX="274.1.0" />
   </group>
 
-    <group Name="Unused Bosses">
-      <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.10.0 - Envy (1-2).png" Name="Envy (1/2)" Subtype="0" Variant="10" />
-      <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.20.0 - Envy (1-4).png" Name="Envy (1/4)" Subtype="0" Variant="20" />
-      <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.30.0 - Envy (1-8).png" Name="Envy (1/8)" Subtype="0" Variant="30" />
-      <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.11.0 - Super Envy (1-2).png" Name="Super Envy (1/2)" Subtype="0" Variant="11" />
-      <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.21.0 - Super Envy (1-4).png" Name="Super Envy (1/4)" Subtype="0" Variant="21" />
-      <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.31.0 - Super Envy (1-8).png" Name="Super Envy (1/8)" Subtype="0" Variant="31" />
-      <entity BaseHP="500" ID="65" Image="Entities/65.10.0 - War without Horse.png" Name="War without Horse" Subtype="0" Variant="10" />
-      <entity BaseHP="150" ID="66" Image="Entities/66.20.0 - Death Horse.png" Name="Death Horse" Subtype="0" Variant="20" />
-      <entity BaseHP="300" ID="66" Image="Entities/66.30.0 - Death without Horse.png" Name="Death without Horse" PlaceVisual="0,-6/26" Subtype="0" Variant="30" />
-      <entity BaseHP="140" ID="79" Image="Entities/79.10.0 - Gemini Baby.png" Name="Suture (Gemini Baby)" Subtype="0" Variant="10" />
-      <entity BaseHP="140" ID="79" Image="Entities/79.11.0 - Steven Baby.png" Name="Steven Baby" Subtype="0" Variant="11" />
-      <entity BaseHP="600" Armor="12" ID="84" Image="Entities/84.10.0 - Satan Stomp.png" Name="Satan Phase 2 (Stomp)" Subtype="0" Variant="10" />
-      <entity BaseHP="450" ID="271" Image="Entities/271.0.1 - Fallen Uriel.png" Name="Fallen Uriel" PlaceVisual="0,-3/26" Subtype="0" Variant="1" />
-      <entity BaseHP="750" ID="272" Image="Entities/272.0.1 - Fallen Gabriel.png" Name="Fallen Gabriel" PlaceVisual="0,-3/26" Subtype="0" Variant="1" />
-    </group>
+  <group Name="Unused Bosses">
+    <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.10.0 - Envy (1-2).png" Name="Envy (1/2)" Subtype="0" Variant="10" />
+    <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.20.0 - Envy (1-4).png" Name="Envy (1/4)" Subtype="0" Variant="20" />
+    <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.30.0 - Envy (1-8).png" Name="Envy (1/8)" Subtype="0" Variant="30" />
+    <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.11.0 - Super Envy (1-2).png" Name="Super Envy (1/2)" Subtype="0" Variant="11" />
+    <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.21.0 - Super Envy (1-4).png" Name="Super Envy (1/4)" Subtype="0" Variant="21" />
+    <entity BaseHP="40" StageHP="7.5" ID="51" Image="Entities/51.31.0 - Super Envy (1-8).png" Name="Super Envy (1/8)" Subtype="0" Variant="31" />
+    <entity BaseHP="500" ID="65" Image="Entities/65.10.0 - War without Horse.png" Name="War without Horse" Subtype="0" Variant="10" />
+    <entity BaseHP="150" ID="66" Image="Entities/66.20.0 - Death Horse.png" Name="Death Horse" Subtype="0" Variant="20" />
+    <entity BaseHP="300" ID="66" Image="Entities/66.30.0 - Death without Horse.png" Name="Death without Horse" PlaceVisual="0,-6/26" Subtype="0" Variant="30" />
+    <entity BaseHP="140" ID="79" Image="Entities/79.10.0 - Gemini Baby.png" Name="Suture (Gemini Baby)" Subtype="0" Variant="10" />
+    <entity BaseHP="140" ID="79" Image="Entities/79.11.0 - Steven Baby.png" Name="Steven Baby" Subtype="0" Variant="11" />
+    <entity BaseHP="600" Armor="12" ID="84" Image="Entities/84.10.0 - Satan Stomp.png" Name="Satan Phase 2 (Stomp)" Subtype="0" Variant="10" />
+    <entity BaseHP="450" ID="271" Image="Entities/271.0.1 - Fallen Uriel.png" Name="Fallen Uriel" PlaceVisual="0,-3/26" Subtype="0" Variant="1" />
+    <entity BaseHP="750" ID="272" Image="Entities/272.0.1 - Fallen Gabriel.png" Name="Fallen Gabriel" PlaceVisual="0,-3/26" Subtype="0" Variant="1" />
+  </group>
 
   <!--——— Degraded Bosses ———-->
   <group Name="Degraded">

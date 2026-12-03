@@ -1,5 +1,6 @@
 import math
 import os
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -49,6 +50,14 @@ def checkInt(s: Any) -> bool:
         return int(s) == float(s)
 
     return False
+
+
+def parsePlaceVisualNumber(value: str) -> float | None:
+    # Lets PlaceVisual values be fractions
+    try:
+        return float(Fraction(value.strip()))
+    except (ValueError, ZeroDivisionError):
+        return None
 
 
 def vectorFromAngle(angle: float) -> tuple[float, float]:

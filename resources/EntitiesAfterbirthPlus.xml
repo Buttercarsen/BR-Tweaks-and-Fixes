@@ -39,7 +39,7 @@
   </group>
 
   <group Name="Chests">
-    <entity ID="5" Image="Entities/5.54.0 - Mimic Chest.png" Name="Mimic Chest" PlaceVisual="0.03,0"  Subtype="0" Variant="54" />
+    <entity ID="5" Image="Entities/5.54.0 - Mimic Chest.png" Name="Mimic Chest" PlaceVisual="0.03,0" Subtype="0" Variant="54" />
   </group>
 
   <group Name="Playing Cards">

@@ -118,7 +118,7 @@
   </group>
 
   <group Name="Chapter 1 (Main Path) Enemies">
-    <entity Name="Boil"/>
+    <entity Name="Boil" />
     <entity BaseHP="7" Boss="0" Champion="1" ID="800" Image="Entities/Antibirth/800.0.0 - Dumpling.png" Name="Dumpling" Subtype="0" Variant="0" />
     <entity BaseHP="15" Boss="0" Champion="1" ID="801" Image="Entities/Antibirth/801.0.0 - Fissure.png" Name="Fissure" Subtype="0" Variant="0" />
   </group>
@@ -544,7 +544,7 @@
   <group Name="Chapter 2 Degraded Bosses">
     <group Name="Chapter 2 Degraded Bosses (Alt Path)" Label="Chapter 2 (Alt Path)">
       <group Name="Chapter 2 Degraded Bosses (Alt Path) Shared" Label="- Shared -" />
-      <group Name="Mines Degraded Bosses" Label="- Mines -"/>
+      <group Name="Mines Degraded Bosses" Label="- Mines -" />
     </group>
   </group>
   <group Name="Chapter 3 Degraded Bosses">
