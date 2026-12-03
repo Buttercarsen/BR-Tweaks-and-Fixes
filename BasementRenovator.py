@@ -155,12 +155,14 @@ from src.version import *
 
 from fractions import Fraction
 
+
 # Lets PlaceVisual values be fractions (This code desperately needs a better location, but I'm not a programmer) - Buttercarsen
 def parsePlaceVisualNumber(value):
     try:
         return float(Fraction(value.strip()))
     except (ValueError, ZeroDivisionError):
         return None
+
 
 ########################
 #       XML Data       #
@@ -1070,6 +1072,7 @@ class RoomEditorWidget(QGraphicsView):
 
                     if count == EntityStack.MAX_STACK_DEPTH:
                         painter.setPen(QColorConstants.White)
+
 
 class Entity(QGraphicsItem):
     GRID_SIZE = 26
@@ -4241,7 +4244,10 @@ class EntityList(QListView):
         # existing selection rules (including single selection) remain intact
         if rect.size() == QSize(1, 1):
             index = self.indexAt(rect.topLeft())
-            if index.isValid() and index.data(Qt.ItemDataRole.DecorationRole) is not None:
+            if (
+                index.isValid()
+                and index.data(Qt.ItemDataRole.DecorationRole) is not None
+            ):
                 rect = QRect(super().visualRect(index).center(), QSize(1, 1))
         super().setSelection(rect, command)
 
