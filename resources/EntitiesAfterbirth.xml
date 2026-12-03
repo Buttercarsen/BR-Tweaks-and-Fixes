@@ -293,8 +293,7 @@
     <entity Name="Mom's Dead Hand" />
   </group>
 
-  <group Name="Chapter 4 (Main Path) Enemies">
-  </group>
+  <group Name="Chapter 4 (Main Path) Enemies" />
 
   <group Name="Womb Enemies">
     <entity Name="Mega Clotty" />
@@ -394,7 +393,7 @@
   </group>
 
   <group Name="Cellar Bosses">
-      <entity BaseHP="200" ID="405" Image="Entities/405.0.0 - Rag Man.png" Name="Rag Man" PlaceVisual="-2/26,0" Subtype="0" Variant="0" />
+    <entity BaseHP="200" ID="405" Image="Entities/405.0.0 - Rag Man.png" Name="Rag Man" PlaceVisual="-2/26,0" Subtype="0" Variant="0" />
   </group>
 
   <group Name="Chapter 1 Bosses (Main Path)">
