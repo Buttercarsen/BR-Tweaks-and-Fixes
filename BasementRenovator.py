@@ -401,6 +401,7 @@ def loadMods(autogenerate: bool, installPath: str | None) -> None:
 class RoomScene(QGraphicsScene):
 
     roomDoorRoot = None
+    doorRoom = None
     bgState: tuple[ET.Element, int, dict[str, Any]] = []
     framecache: dict[str, dict[int, QImage | None]] = {}
     floorAnim: anm2.Config | None = None
@@ -410,6 +411,7 @@ class RoomScene(QGraphicsScene):
 
     def __init__(self, parent):
         QGraphicsScene.__init__(self, 0, 0, 0, 0)
+        self.roomGfxEntities = []
         self.newRoomSize(1)
 
         # Make the bitfont
@@ -464,7 +466,7 @@ class RoomScene(QGraphicsScene):
         )
 
     def updateRoomDepth(self, room):
-        if room.roomBG.get("InvertDepth") != "1":
+        if room.roomBG is None or room.roomBG.get("InvertDepth") != "1":
             for i, row in enumerate(self.roomRows):
                 row.setZValue(i)
         else:
@@ -521,17 +523,43 @@ class RoomScene(QGraphicsScene):
 
         return frame
 
+    def clear(self):
+        # QGraphicsScene.clear() deletes the C++ items as well as their children.
+        self.doorRoom = None
+        self.roomDoorRoot = None
+        self.roomGfxEntities.clear()
+        super().clear()
+
     def clearDoors(self):
-        if self.roomDoorRoot:
-            # wrap if the underlying object is deleted
-            try:
-                self.roomDoorRoot.remove()
-            except RuntimeError:
-                pass
+        self.doorRoom = None
+        if self.roomDoorRoot is not None:
+            self.removeItem(self.roomDoorRoot)
 
         self.roomDoorRoot = QGraphicsWidget()
         self.roomDoorRoot.setZValue(-1000)  # make sure doors display under entities
         self.addItem(self.roomDoorRoot)
+
+    def refreshDoorGraphics(self, room):
+        # A background change can also affect rooms that are not being displayed.
+        if self.doorRoom is not room:
+            return
+
+        images = Door.loadGraphics(room)
+        for door in self.roomDoorRoot.childItems():
+            door.setGraphics(*images)
+
+    def updateEntityGraphics(self, entity, removing=False):
+        # The last applicable entity wins for each graphics component.
+        # Track insertion order so removing an override restores the previous
+        # one (or the ordinary room graphics) without respawning the room.
+        hadOverride = entity in self.roomGfxEntities
+        if hadOverride:
+            self.roomGfxEntities.remove(entity)
+        hasOverride = not removing and entity.entity.config.gfx is not None
+        if hasOverride:
+            self.roomGfxEntities.append(entity)
+        if (hadOverride or hasOverride) and self.doorRoom is not None:
+            self.doorRoom.setRoomBG()
 
     def drawForeground(self, painter, rect):
         # Bitfont drawing: moved to the RoomEditorWidget.drawForeground for easier anti-aliasing
@@ -1225,7 +1253,10 @@ class Entity(QGraphicsItem):
         return str(self.entity)
 
     def setData(self, t, v, s):
+        oldGfx = self.entity.config.gfx
         self.entity.changeTo(t, v, s)
+        if oldGfx is not self.entity.config.gfx:
+            self.scene().updateEntityGraphics(self)
         self.updateTooltip()
 
     def updateTooltip(self):
@@ -1256,9 +1287,7 @@ class Entity(QGraphicsItem):
             self.setParentItem(scene.roomRows[y])
 
             if self.entity.config.gfx is not None:
-                currentRoom = mainWindow.roomList.selectedRoom()
-                if currentRoom:
-                    currentRoom.setRoomBG(self.entity.config.gfx)
+                scene.updateEntityGraphics(self)
 
             self.updateBlockedDoor(False, countOnly=self.respawning)
             return
@@ -1758,6 +1787,7 @@ class Entity(QGraphicsItem):
             self.popup.remove()
             self.scene().views()[0].canDelete = True
         self.updateBlockedDoor(True)
+        self.scene().updateEntityGraphics(self, removing=True)
         self.setParentItem(None)
         self.scene().removeItem(self)
 
@@ -2110,41 +2140,86 @@ class EntityStack(QGraphicsItem):
 
 
 class Door(QGraphicsItem):
-    Image = None
-    DisabledImage = None
+    ImageCache = {}
+    DefaultImage = "resources/Backgrounds/Door.png"
+    DefaultDisabledImage = "resources/Backgrounds/DisabledDoor.png"
 
-    def __init__(self, doorItem):
+    @classmethod
+    def loadImage(cls, path, fallback):
+        # Cache the unrotated source image by path, not by door orientation.
+        path = str(Path(path or fallback).resolve())
+        if path not in cls.ImageCache:
+            image = anm2.loadImage(path)
+            if image.isNull():
+                printf(f"Warning: Could not load door image {path}")
+                fallbackPath = str(Path(fallback).resolve())
+                if path != fallbackPath:
+                    return cls.loadImage(fallbackPath, fallback)
+            else:
+                cls.ImageCache[path] = image
+            return image
+        return cls.ImageCache[path]
+
+    @classmethod
+    def loadGraphics(cls, room):
+        imagePath, disabledPath = room.getDoorImagePaths()
+        image = cls.loadImage(imagePath, cls.DefaultImage)
+        # Only use a variant's disabled counterpart if its enabled image
+        # actually loaded. A missing/corrupt enabled image uses the default pair.
+        if str(Path(imagePath).resolve()) not in cls.ImageCache:
+            disabledPath = cls.DefaultDisabledImage
+        return image, cls.loadImage(disabledPath, cls.DefaultDisabledImage)
+
+    def __init__(self, doorItem, wall, axis, images, parent):
         QGraphicsItem.__init__(self)
 
-        # Supplied entity info
+        # Keep the original mutable door data and blocking behavior.
         self.doorItem = doorItem
-
         self.blockingCount = 0
+        self.image = None
+        self.disabledImage = None
+        self._bounds = QRectF(-26, -52, 52, 52)
 
-        self.setPos(self.doorItem[0] * 26 - 13, self.doorItem[1] * 26 - 13)
-        self.setParentItem(mainWindow.scene.roomDoorRoot)
-
-        tr = QTransform()
-        if doorItem[0] in [0, 13]:
-            tr.rotate(270)
-            self.moveBy(-13, 0)
-        elif doorItem[0] in [14, 27]:
-            tr.rotate(90)
-            self.moveBy(13, 0)
-        elif doorItem[1] in [8, 15]:
-            tr.rotate(180)
-            self.moveBy(0, 13)
+        # The local origin is the bottom center of the unrotated sprite.
+        # Place it at the inward edge of the door's 26px grid tile, then
+        # rotate the entire item around that origin using the wall normal.
+        x = doorItem[0] * 26 + 13
+        y = doorItem[1] * 26 + 13
+        normal = wall[3]
+        if axis == "X":
+            y += 13 * normal
+            rotation = 0 if normal == 1 else 180
         else:
-            self.moveBy(0, -13)
+            x += 13 * normal
+            rotation = 270 if normal == 1 else 90
 
-        if not Door.Image:
-            Door.Image = anm2.loadImage("resources/Backgrounds/Door.png")
-            Door.DisabledImage = anm2.loadImage(
-                "resources/Backgrounds/DisabledDoor.png"
-            )
+        self.setPos(x, y)
+        self.setRotation(rotation)
+        self.setGraphics(*images)
+        self.setParentItem(parent)
 
-        self.image = Door.Image.transformed(tr)
-        self.disabledImage = Door.DisabledImage.transformed(tr)
+    @staticmethod
+    def imageRect(image):
+        return QRectF(
+            -image.width() / 2, -image.height(), image.width(), image.height()
+        )
+
+    def setGraphics(self, image, disabledImage):
+        if self.image is image and self.disabledImage is disabledImage:
+            return
+
+        # The bounds cover either state, with a 52x52 minimum extending
+        # outward from the anchor. Toggling a door never changes its bounds.
+        bounds = QRectF(-26, -52, 52, 52)
+        bounds = bounds.united(self.imageRect(image))
+        bounds = bounds.united(self.imageRect(disabledImage))
+        if bounds != self._bounds:
+            self.prepareGeometryChange()
+            self._bounds = bounds
+
+        self.image = image
+        self.disabledImage = disabledImage
+        self.update()
 
     @property
     def exists(self):
@@ -2153,21 +2228,19 @@ class Door(QGraphicsItem):
     @exists.setter
     def exists(self, val):
         self.doorItem[2] = val
+        self.update()
 
     def paint(self, painter, option, widget):
-        if self.exists:
-            painter.drawImage(0, 0, self.image)
-        else:
-            painter.drawImage(0, 0, self.disabledImage)
+        image = self.image if self.exists else self.disabledImage
+        painter.drawImage(self.imageRect(image).topLeft(), image)
 
     def boundingRect(self):
-        return QRectF(0.0, 0.0, 64.0, 52.0)
+        return QRectF(self._bounds)
 
     def mouseDoubleClickEvent(self, event):
         self.exists = not self.exists
 
         event.accept()
-        self.update()
         mainWindow.dirt()
 
     def remove(self):
@@ -2457,6 +2530,7 @@ class Room(QListWidgetItem):
         QListWidgetItem.__init__(self)
 
         self.info = Room.Info(myType, variant, subtype, shape)
+        self.roomDoorPath = None
         self.name = name
 
         if doors:
@@ -2536,10 +2610,33 @@ class Room(QListWidgetItem):
 
     DoorSortKey = lambda door: (door[0], door[1])
 
+    def getDoorImagePaths(self):
+        imagePath = self.roomDoorPath or Door.DefaultImage
+        path = Path(imagePath)
+        disabled = path.with_name("Disabled" + path.name)
+        if not disabled.is_file():
+            disabled = Path(Door.DefaultDisabledImage)
+        return imagePath, str(disabled)
+
     def clearDoors(self):
-        mainWindow.scene.clearDoors()
+        scene = mainWindow.scene
+        scene.clearDoors()
+        scene.doorRoom = self
+
+        images = Door.loadGraphics(self)
+        doorWalls = {
+            tuple(door[:2]): (wall, axis)
+            for door, wall, axis in self.info.shapeData["DoorWalls"]
+        }
         for door in self.info.doors:
-            d = Door(door)
+            wallData = doorWalls.get(tuple(door[:2]))
+            if wallData is None:
+                # Preserve malformed imported door data, but do not guess an
+                # orientation for a coordinate that is not a defined door slot.
+                printf(f"Warning: No wall for door {door} in {self.getDesc()}")
+                continue
+            wall, axis = wallData
+            Door(door, wall, axis, images, scene.roomDoorRoot)
 
     def getSpawnCount(self):
         return self._spawnCount
@@ -2617,16 +2714,30 @@ class Room(QListWidgetItem):
     def spawns(self):
         return Room._SpawnIter(self.gridSpawns, self.info.dims)
 
-    def setRoomBG(self, val=None):
+    def setRoomBG(self):
         global xmlLookups
 
-        if val is not None:
-            self.roomBG = val
-            return
-
-        self.roomBG = xmlLookups.getRoomGfx(
+        scene = mainWindow.scene
+        context = dict(
             room=self, roomfile=mainWindow.roomList.file, path=mainWindow.path
         )
+        self.roomBG = xmlLookups.getRoomGfx(**context)
+        self.roomDoorPath = xmlLookups.getRoomDoor(**context)
+
+        if scene.doorRoom is self:
+            # Backdrop and door overrides are independent: a door-only entity
+            # never replaces the room's background or entity graphics.
+            for entity in scene.roomGfxEntities:
+                gfx = entity.entity.config.gfx
+                data = xmlLookups.getGfxData(gfx)
+                if data["Paths"]:
+                    self.roomBG = gfx
+                if data["Door"]:
+                    self.roomDoorPath = data["Door"]
+
+            scene.updateRoomDepth(self)
+            scene.refreshDoorGraphics(self)
+            scene.update()
 
     def mirrorX(self):
         # Flip spawns
@@ -3510,9 +3621,10 @@ class RoomSelector(QWidget):
         # Clear the room and reset the size
         mainWindow.scene.clear()
 
-        self.selectedRoom().clearDoors()
-
         mainWindow.scene.newRoomSize(s)
+        self.selectedRoom().setRoomBG()
+        mainWindow.scene.updateRoomDepth(self.selectedRoom())
+        self.selectedRoom().clearDoors()
 
         mainWindow.editor.resizeEvent(
             QResizeEvent(mainWindow.editor.size(), mainWindow.editor.size())
@@ -6481,6 +6593,9 @@ class MainWindow(QMainWindow):
 
         if updateActive:
             self.path = path
+            currentRoom = self.roomList.selectedRoom()
+            if currentRoom is not None:
+                currentRoom.setRoomBG()
 
         if updateRecent and ext == ".xml":
             self.updateRecent(path)

@@ -2,16 +2,20 @@
   <room Name="Null Room" Type="0" Icon="UI/roomicons/null.png" ShowInMenu="1" />
   <room Name="Normal Room" Type="1" Icon="UI/roomicons/default.png" ShowInMenu="1" />
   <room Name="Shop" Type="2" Icon="UI/roomicons/shop.png" ShowInMenu="1">
-    <Gfx BGPrefix="Backgrounds/0b_shop" />
+    <Gfx BGPrefix="Backgrounds/0b_shop" Door="Backgrounds/Door_shop.png" />
   </room>
   <room Name="Error Room" Type="3" Icon="UI/roomicons/error.png" ShowInMenu="1">
     <Gfx BGPrefix="Backgrounds/error" HasFloorAnim="1" />
   </room>
-  <room Name="Treasure Room" Type="4" Icon="UI/roomicons/treasure.png" ShowInMenu="1" />
-  <room Name="Boss Room" Type="5" Icon="UI/roomicons/boss.png" ShowInMenu="1" />
+  <room Name="Treasure Room" Type="4" Icon="UI/roomicons/treasure.png" ShowInMenu="1">
+    <Gfx Door="Backgrounds/Door_treasureroom.png" />
+  </room>
+  <room Name="Boss Room" Type="5" Icon="UI/roomicons/boss.png" ShowInMenu="1">
+    <Gfx Door="Backgrounds/Door_bossroom.png" />
+  </room>
   <room Name="Mini-Boss Room" Type="6" Icon="UI/roomicons/miniboss.png" ShowInMenu="1" />
   <room Name="Secret Room" Type="7" Icon="UI/roomicons/secret.png" ShowInMenu="1">
-    <Gfx BGPrefix="Backgrounds/0f_secretroom">
+    <Gfx BGPrefix="Backgrounds/0f_secretroom" >
       <Entity ID="1000" Image="Backgrounds/rocks_secretroom.png" />
       <Entity ID="1009" Image="Backgrounds/rocks_secretroom.png" />
       <Entity ID="1000" SubType="1" Image="Backgrounds/rocks_secretroom.png" />
@@ -25,27 +29,25 @@
   </room>
   <room Name="Super Secret Room" Type="8" Icon="UI/roomicons/supersecret.png" ShowInMenu="1" />
   <room Name="Arcade" Type="9" Icon="UI/roomicons/arcade.png" ShowInMenu="1">
-    <Gfx BGPrefix="Backgrounds/0e_arcade" />
+    <Gfx BGPrefix="Backgrounds/0e_arcade" Door="Backgrounds/Door_arcade.png" />
   </room>
   <room Name="Curse Room" Type="10" Icon="UI/roomicons/curse.png" ShowInMenu="1">
-    <Gfx StageGfx="Sheol">
-      <Entity ID="5" Variant="50" Image="Entities/5.360.0 - Red Chest.png" />
-    </Gfx>
+    <Gfx StageGfx="Sheol" Door="Backgrounds/Door_curseroom.png" />
   </room>
   <room Name="Challenge Room" Type="11" Icon="UI/roomicons/challenge.png" ShowInMenu="1">
-    <Gfx StageGfx="Sheol" />
+    <Gfx StageGfx="Sheol" Door="Backgrounds/Door_challengeroom.png" />
   </room>
   <room Name="Library" Type="12" Icon="UI/roomicons/library.png" ShowInMenu="1">
-    <Gfx BGPrefix="Backgrounds/0a_library" />
+    <Gfx BGPrefix="Backgrounds/0a_library" Door="Backgrounds/Door_library.png" />
   </room>
   <room Name="Sacrifice Room" Type="13" Icon="UI/roomicons/sacrifice.png" ShowInMenu="1">
-    <Gfx StageGfx="Depths" />
+    <Gfx BGPrefix="Backgrounds/0g_sacrificeroom" Door="Backgrounds/Door_sacrificeroom.png" />
   </room>
   <room Name="Devil Room" Type="14" Icon="UI/roomicons/devil.png" ShowInMenu="1">
-    <Gfx StageGfx="Sheol" />
+    <Gfx StageGfx="Sheol" Door="Backgrounds/Door_devilroom.png" />
   </room>
   <room Name="Angel Room" Type="15" Icon="UI/roomicons/angel.png" ShowInMenu="1">
-    <Gfx StageGfx="Cathedral" />
+    <Gfx StageGfx="Cathedral" Door="Backgrounds/Door_angelroom.png" />
   </room>
   <room Name="Crawlspace" Type="16" Icon="UI/roomicons/crawlspace.png" ShowInMenu="1">
     <Gfx BGPrefix="Backgrounds/12_darkroom" InvertDepth="1">
@@ -65,10 +67,10 @@
     <Gfx BGPrefix="Backgrounds/0d_barrenroom" />
   </room>
   <room Name="Chest Room" Type="20" Icon="UI/roomicons/chest.png" ShowInMenu="1">
-    <Gfx StageGfx="Chest" />
+    <Gfx StageGfx="Chest" Door="Backgrounds/Door_chestroom.png" />
   </room>
   <room Name="Dice Room" Type="21" Icon="UI/roomicons/dice.png" ShowInMenu="1">
-    <Gfx BGPrefix="Backgrounds/0e_diceroom" />
+    <Gfx BGPrefix="Backgrounds/0e_diceroom" Door="Backgrounds/Door_diceroom.png" />
   </room>
   <room Name="Black Market" Type="22" Icon="UI/roomicons/blackmarket.png" ShowInMenu="1">
     <Gfx StageGfx="Sheol" />

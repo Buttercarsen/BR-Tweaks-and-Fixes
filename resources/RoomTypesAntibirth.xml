@@ -25,7 +25,7 @@
  -->
 <data>
   <room Name="Planetarium" Type="23" Icon="UI/roomicons/planetarium.png" ShowInMenu="1">
-    <Gfx BGPrefix="Backgrounds/planetarium">
+    <Gfx BGPrefix="Backgrounds/planetarium" Door="Backgrounds/Door_planetarium.png">
       <Entity ID="1000" Image="Backgrounds/rocks_cathedral.png" />
     </Gfx>
   </room>
@@ -33,17 +33,17 @@
     <Gfx StageGfx="Mausoleum" />
   </room>
   <room Name="Teleporter Exit" Type="25" StageName="Mausoleum" Icon="UI/roomicons/mausbridgeexit.png" ShowInMenu="1">
-    <Gfx BGPrefix="Backgrounds/05x_mausoleumb">
+    <Gfx BGPrefix="Backgrounds/05x_mausoleumb" Door="Backgrounds/Door_mausoleum.png">
       <Entity ID="3000" Image="Backgrounds/pit_mausoleum.png" />
       <Entity ID="1000" Image="Backgrounds/rocks_mausoleum.png" />
     </Gfx>
   </room>
   <room Name="Alt.path Descent" Type="26" Icon="UI/roomicons/altpathdescent.png" ShowInMenu="1">
-    <Gfx BGPrefix="Backgrounds/0Bx_Downpour Entrance" ID="1" />
+    <Gfx BGPrefix="Backgrounds/0Bx_Downpour Entrance" Door="Backgrounds/Door_downpourentrance.png" ID="1" />
     <!-- Downpour Entrance -->
-    <Gfx RoomGfx="Secret Room" ID="2" />
+    <Gfx RoomGfx="Secret Room" Door="Backgrounds/Door_minesentrance.png" ID="2" />
     <!-- Mines Entrance -->
-    <Gfx BGPrefix="Backgrounds/0Dx_Mausoleum Entrance" ID="3" />
+    <Gfx BGPrefix="Backgrounds/0Dx_Mausoleum Entrance" Door="Backgrounds/Door_mausoleumentrance.png" ID="3" />
     <!-- Mausoleum Entrance -->
   </room>
 </data>

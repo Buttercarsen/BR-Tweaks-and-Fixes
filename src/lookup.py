@@ -128,17 +128,67 @@ class RangeCriteria(NamedTuple):
         return True
 
 
+GFX_CRITERIA = ("Type", "NameRegex", "StageName", "ID", "Subtype")
+
+
+def isDoorOnlyGfx(node):
+    """A standalone door rule must not participate in backdrop selection."""
+    return (
+        "Door" in node.attrib
+        and not (set(node.attrib) - set(GFX_CRITERIA) - {"Door"})
+        and not len(node)
+    )
+
+
 def applyGfxReplacement(replacement, gfxchildren):
-    for origgfx, newgfx in zip_longest(replacement.findall("Gfx"), gfxchildren):
+    # Version/mod layers historically merge non-door graphics by position.
+    # Keep independent door rules out of that positional merge so inserting
+    # one cannot overwrite a backdrop's criteria or shift later entries.
+    original = replacement.findall("Gfx")
+    newDoorRules = [g for g in gfxchildren if isDoorOnlyGfx(g)]
+    for gfx in newDoorRules:
+        criteria = {k: gfx.get(k) for k in GFX_CRITERIA}
+        existing = next(
+            (
+                g
+                for g in original
+                if isDoorOnlyGfx(g) and {k: g.get(k) for k in GFX_CRITERIA} == criteria
+            ),
+            None,
+        )
+        if existing is None:
+            replacement.append(gfx)
+            original.append(gfx)
+        elif existing is not gfx:
+            existing.set("Door", gfx.get("Door"))
+
+    for origgfx, newgfx in zip_longest(
+        (g for g in original if not isDoorOnlyGfx(g)),
+        (g for g in gfxchildren if not isDoorOnlyGfx(g)),
+    ):
         if newgfx is None:
             continue
         elif origgfx is None:
             replacement.append(newgfx)
+            origgfx = newgfx
+        else:
+            for key, val in newgfx.attrib.items():
+                origgfx.set(key, val)
+
+        if "Door" in newgfx.attrib:
+            criteria = tuple(origgfx.get(k) for k in GFX_CRITERIA)
+            if not any(
+                tuple(g.get(k) for k in GFX_CRITERIA) == criteria for g in newDoorRules
+            ):
+                for gfx in original:
+                    if (
+                        isDoorOnlyGfx(gfx)
+                        and tuple(gfx.get(k) for k in GFX_CRITERIA) == criteria
+                    ):
+                        gfx.set("Door", newgfx.get("Door"))
+
+        if origgfx is newgfx:
             continue
-
-        for key, val in newgfx.attrib.items():
-            origgfx.set(key, val)
-
         for ent in newgfx.findall("Entity"):
             origent = None
             for orig in origgfx.findall(f'Entity[@ID="{ent.get("ID")}"]'):
@@ -234,10 +284,12 @@ class StageLookup(Lookup):
                 )
 
             sanitizePath(stage, "BGPrefix", mod, isPrefix=True)
+            sanitizePath(stage, "Door", mod)
 
             children = stage.findall("Gfx")
             for gfx in children:
                 sanitizePath(gfx, "BGPrefix", mod, isPrefix=True)
+                sanitizePath(gfx, "Door", mod)
 
                 for ent in gfx.findall("Entity"):
                     sanitizePath(ent, "Image", mod)
@@ -247,7 +299,8 @@ class StageLookup(Lookup):
                     if key != "Name":
                         replacement.set(key, stage.get(key, replacement.get(key)))
 
-                applyGfxReplacement(replacement, children)
+                if replacement is not stage:
+                    applyGfxReplacement(replacement, children)
                 return None
 
             return stage
@@ -321,8 +374,9 @@ class StageLookup(Lookup):
         return None
 
     def getGfx(self, node: ET.Element) -> ET.Element:
-        gfx = node.find("Gfx")
-        return node if gfx is None else gfx
+        if node is None:
+            return None
+        return next((g for g in node.findall("Gfx") if not isDoorOnlyGfx(g)), node)
 
 
 class RoomTypeLookup(Lookup):
@@ -363,12 +417,14 @@ class RoomTypeLookup(Lookup):
             children = roomType.findall("Gfx")
             for gfx in children:
                 sanitizePath(gfx, "BGPrefix", mod, isPrefix=True)
+                sanitizePath(gfx, "Door", mod)
 
                 for ent in gfx.findall("Entity"):
                     sanitizePath(ent, "Image", mod)
 
             if replacement is not None:
-                applyGfxReplacement(replacement, children)
+                if replacement is not roomType:
+                    applyGfxReplacement(replacement, children)
                 return None
 
             return roomType
@@ -438,10 +494,8 @@ class RoomTypeLookup(Lookup):
         else:
             return None
 
-    def getMainType(self, room=None, roomfile=None, path=None):
-        candidates = self.lookup(room=room, path=path)
-        if not candidates:
-            return None
+    def getMatchingTypes(self, room=None, roomfile=None, path=None, forDoors=False):
+        candidates = self.lookup(room=room, roomfile=roomfile, path=path)
 
         getCritWeight = lambda r, k, w: w if r.get(k) is not None else 0
 
@@ -451,21 +505,30 @@ class RoomTypeLookup(Lookup):
                 getCritWeight(r, "Type", 1)
                 + getCritWeight(r, "NameRegex", 10)
                 + getCritWeight(r, "StageName", 10)
-                # + getCritWeight(r, "ID", 10)
+                # Preserve the historical backdrop order. For doors, an
+                # ID-specific room definition is also a specific override.
+                + (getCritWeight(r, "ID", 10) if forDoors else 0)
                 + getCritWeight(r, "Subtype", 10)
             ),
         )
 
-        return candidates[0]
+        return candidates
+
+    def getMainType(self, room=None, roomfile=None, path=None):
+        candidates = self.getMatchingTypes(room=room, roomfile=roomfile, path=path)
+        return candidates[0] if candidates else None
 
     def getGfx(
         self, node: ET.Element, room=None, roomfile=None, path=None
     ) -> ET.Element | None:
-        possibleGfx = node.findall("Gfx")
-        possibleGfx = sorted(possibleGfx, key=lambda g: -len(g.attrib))
+        if node is None:
+            return None
+        possibleGfx = [g for g in node.findall("Gfx") if not isDoorOnlyGfx(g)]
+        # Door is an independent graphic, not an additional constraint.
+        possibleGfx.sort(key=lambda g: -(len(g.attrib) - ("Door" in g.attrib)))
 
         if room is None:
-            return possibleGfx[0]
+            return possibleGfx[0] if possibleGfx else None
 
         for gfx in possibleGfx:
             if self.filterRoom(gfx, room, path=path):
@@ -913,11 +976,8 @@ class EntityLookup(Lookup):
 
             if node.find("Gfx") is not None:
                 self.gfx = node.find("Gfx")
-                bgPrefix = self.gfx.get("BGPrefix")
-                if bgPrefix:
-                    self.gfx.set(
-                        "BGPrefix", self.mod.resolveResource(bgPrefix, isPrefix=True)
-                    )
+                sanitizePath(self.gfx, "BGPrefix", self.mod, isPrefix=True)
+                sanitizePath(self.gfx, "Door", self.mod)
 
             def getMirrorEntity(s):
                 return list(map(int, s.split(".")))
@@ -1131,7 +1191,10 @@ class EntityLookup(Lookup):
 
         entityConfig = None
         if (name is not None) or (entityType is not None):
-            isRef = True
+            # A graphics-only entity definition is an override, not a tag
+            # reference. It must reach fillFromNode even if its attributes
+            # otherwise only identify an already-known entity.
+            isRef = node.find("Gfx") is None
             for key in node.attrib.keys():
                 if key not in ("ID", "Variant", "Subtype", "Name"):
                     isRef = False
@@ -1651,35 +1714,148 @@ class MainLookup:
             printf("Could not find valid version to load")
 
     def getRoomGfx(self, room=None, roomfile=None, path=None):
-        node = self.roomTypes.getMainType(room=room, roomfile=roomfile, path=path)
-        if node is not None:
+        # A new, more-specific room type containing only Door rules must
+        # not hide the original room type's backdrop.
+        for node in self.roomTypes.getMatchingTypes(
+            room=room, roomfile=roomfile, path=path
+        ):
+            children = node.findall("Gfx")
+            if children and all(isDoorOnlyGfx(g) for g in children):
+                continue
             ret = self.roomTypes.getGfx(node, room=room, roomfile=roomfile, path=path)
-            if ret is not None:
+            if ret is not None and self.getGfxData(ret)["Paths"]:
                 return ret
+            # Preserve legacy fallback to the stage when the main type has
+            # no matching backdrop (unless it consists solely of door rules).
+            break
 
-        return self.stages.getGfx(
-            self.stages.lookupOne(path=path) or self.stages.lookupOne(name="Basement")
+        stage = self.stages.lookupOne(path=path) or self.stages.lookupOne(
+            name="Basement"
         )
+        ret = self.stages.getGfx(stage)
+        if ret is not None and self.getGfxData(ret)["Paths"]:
+            return ret
+        return self.stages.getGfx(self.stages.lookupOne(name="Basement"))
+
+    def getRoomDoor(self, room=None, roomfile=None, path=None):
+        """Resolve doors independently of the selected backdrop.
+
+        Matching room types take priority. A more constrained rule wins
+        within a type; a direct Door wins over inheritance at equal specificity.
+        Only normal rooms (Type 1) fall back to the current stage's Door.
+        Other room types without a direct or inherited Door use the renderer's
+        default. Calls without a room still resolve the current stage.
+        """
+        if room is not None:
+            for node in self.roomTypes.getMatchingTypes(
+                room=room, roomfile=roomfile, path=path, forDoors=True
+            ):
+                door = self._getDefinitionDoor(node, room=room, path=path)
+                if door:
+                    return door
+
+            # Special rooms must not inherit the current floor implicitly.
+            # Explicit StageGfx/RoomGfx inheritance was already checked above.
+            if room.info.type != 1:
+                return None
+
+        stage = self.stages.lookupOne(path=path) or self.stages.lookupOne(
+            name="Basement"
+        )
+        return self._getDefinitionDoor(stage, room=room, path=path)
+
+    def _getDefinitionDoor(self, node, room=None, path=None, seen=frozenset()):
+        if node is None or node in seen:
+            return None
+        seen = seen | {node}
+        candidates = node.findall("Gfx")
+        if room is not None:
+            candidates = [
+                g for g in candidates if self.roomTypes.filterRoom(g, room, path=path)
+            ]
+        else:
+            # A named reference has no target room instance. Follow the
+            # existing backdrop selection for that definition, allowing
+            # matching or less-specific Door rules to override it. Do not
+            # accidentally inherit a door from an unrelated ID or subtype.
+            lookup = self.stages if node.tag == "stage" else self.roomTypes
+            backdrop = lookup.getGfx(node)
+            criteria = {
+                k: backdrop.get(k)
+                for k in GFX_CRITERIA
+                if backdrop is not None and backdrop.get(k) is not None
+            }
+            candidates = [
+                g
+                for g in candidates
+                if all(
+                    g.get(k) is None or g.get(k) == criteria.get(k)
+                    for k in GFX_CRITERIA
+                )
+            ]
+        # Prioritize selectors (not graphical attributes), then explicit
+        # overrides, then the independent rules at equal specificity.
+        candidates.sort(
+            key=lambda g: (
+                -sum(k in g.attrib for k in GFX_CRITERIA),
+                not bool(g.get("Door")),
+                not isDoorOnlyGfx(g),
+                -(len(g.attrib) - ("Door" in g.attrib)),
+            )
+        )
+        for gfx in candidates:
+            door = self.getDoorGfx(gfx, seen)
+            if door:
+                return door
+        if node.tag == "stage":
+            return self.getDoorGfx(node, seen - {node})
+        return None
+
+    def getDoorGfx(self, node, seen=frozenset()):
+        """Return an explicit or inherited Door path, without a default."""
+        if node is None or node in seen:
+            return None
+        seen = seen | {node}
+        if node.get("Door"):
+            return node.get("Door")
+
+        # RoomGfx takes precedence over StageGfx, as in backdrop resolution.
+        for attr, lookup in (("RoomGfx", self.roomTypes), ("StageGfx", self.stages)):
+            name = node.get(attr)
+            if name:
+                door = self._getDefinitionDoor(lookup.lookupOne(name=name), seen=seen)
+                if door:
+                    return door
+        return None
 
     def getGfxData(self, node=None):
         if node is None:
-            return self.getGfxData(
-                self.stages.getGfx(self.stages.lookupOne(name="Basement"))
-            )
+            node = self.stages.getGfx(self.stages.lookupOne(name="Basement"))
+        ret = self._getBackdropGfxData(node)
+        ret["Door"] = self.getDoorGfx(node)
+        return ret
 
+    def _getBackdropGfxData(self, node, seen=frozenset()):
+        # Door-only definitions are valid, even with no backdrop of their own.
+        # Guard inheritance cycles rather than recursing forever.
+        if node is None or node in seen:
+            return {"Paths": {}, "Entities": {}}
+        seen = seen | {node}
         baseGfx = None
 
         stage = node.get("StageGfx")
         if stage:
             stage = self.stages.lookupOne(name=stage)
-            if stage:
-                baseGfx = self.getGfxData(self.stages.getGfx(stage))
+            if stage is not None:
+                baseGfx = self._getBackdropGfxData(self.stages.getGfx(stage), seen)
 
         roomType = node.get("RoomGfx")
         if roomType:
             roomType = self.roomTypes.lookupOne(name=roomType)
-            if roomType:
-                baseGfx = self.getGfxData(self.roomTypes.getGfx(roomType))
+            if roomType is not None:
+                baseGfx = self._getBackdropGfxData(
+                    self.roomTypes.getGfx(roomType), seen
+                )
 
         prefix = node.get("BGPrefix")
 
@@ -1708,7 +1884,7 @@ class MainLookup:
                 paths["WallAnim"] = prefix + "_WallBackdrop.anm2"
 
         if paths is None:
-            raise ValueError("Invalid gfx node!", node.tag, node.attrib)
+            paths = {}
 
         for ent in node.findall("Entity"):
             entid = (

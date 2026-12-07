@@ -1411,7 +1411,7 @@
           <tag>InNonCombatRooms</tag>
         </entity>
       </defaults>
-      <entity ID="1410" Image="Entities/33.1.0 - Red Fire Place.png" Name="Red Fire Place (Old)" PlaceVisual="1,-2/26" Subtype="0" Variant="0" />
+      <entity ID="1410" Image="Entities/33.1.0 - Red Fire Place.png" Name="Red Fire Place (Old)" PlaceVisual="1/26,-2/26" Subtype="0" Variant="0" />
     </group>
     <group Label="Live Bombs">
       <defaults>

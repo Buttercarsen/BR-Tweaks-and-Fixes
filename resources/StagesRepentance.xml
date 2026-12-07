@@ -265,7 +265,7 @@
   </stage>
 
   <stage Name="Downpour" BaseGamePath="27.downpour" Stage="1" StageType="4" Pattern="downpour">
-    <Gfx BGPrefix="Backgrounds/01x_downpour">
+    <Gfx BGPrefix="Backgrounds/01x_downpour" Door="Backgrounds/Door_depths.png">
       <!-- Start Rails Group -->
       <Entity ID="6001" Image="Backgrounds/pit_downpour.png" />
       <Entity ID="6001" Variant="1" Image="Backgrounds/pit_downpour.png" />
@@ -300,7 +300,7 @@
     </Gfx>
   </stage>
   <stage Name="Dross" BaseGamePath="28.dross" Stage="1" StageType="5" Pattern="dross">
-    <Gfx BGPrefix="Backgrounds/02x_dross">
+    <Gfx BGPrefix="Backgrounds/02x_dross" Door="Backgrounds/Door_depths.png">
       <!-- Start Rails Group -->
       <Entity ID="6001" Image="Backgrounds/pit_dross.png" />
       <Entity ID="6001" Variant="1" Image="Backgrounds/pit_dross.png" />
@@ -350,7 +350,7 @@
     </Gfx>
   </stage>
   <stage Name="Mines" BaseGamePath="29.mines" Stage="3" StageType="4" Pattern="mines">
-    <Gfx BGPrefix="Backgrounds/03x_mines">
+    <Gfx BGPrefix="Backgrounds/03x_mines" Door="Backgrounds/Door_mines.png">
       <!-- Start Rails Group -->
       <Entity ID="6001" Image="Backgrounds/pit_mines.png" />
       <Entity ID="6001" Variant="1" Image="Backgrounds/pit_mines.png" />
@@ -379,7 +379,7 @@
     </Gfx>
   </stage>
   <stage Name="Ashpit" BaseGamePath="30.ashpit" Stage="3" StageType="5" Pattern="ashpit">
-    <Gfx BGPrefix="Backgrounds/04x_ashpit">
+    <Gfx BGPrefix="Backgrounds/04x_ashpit" Door="Backgrounds/Door_sheol.png">
       <!-- Start Rails Group -->
       <Entity ID="6001" Image="Backgrounds/pit_ashpit.png" />
       <Entity ID="6001" Variant="1" Image="Backgrounds/pit_ashpit.png" />
@@ -411,7 +411,7 @@
     </Gfx>
   </stage>
   <stage Name="Mausoleum" BaseGamePath="31.mausoleum" Stage="5" StageType="4" Pattern="mausoleum">
-    <Gfx BGPrefix="Backgrounds/05x_mausoleum">
+    <Gfx BGPrefix="Backgrounds/05x_mausoleum" Door="Backgrounds/Door_mausoleum.png">
       <!-- Start Rails Group -->
       <Entity ID="6001" Image="Backgrounds/pit_mausoleum.png" />
       <Entity ID="6001" Variant="1" Image="Backgrounds/pit_mausoleum.png" />
@@ -441,7 +441,7 @@
     </Gfx>
   </stage>
   <stage Name="Gehenna" BaseGamePath="32.gehenna" Stage="5" StageType="5" Pattern="gehenna">
-    <Gfx BGPrefix="Backgrounds/06x_gehenna">
+    <Gfx BGPrefix="Backgrounds/06x_gehenna" Door="Backgrounds/Door_gehenna.png">
       <!-- Start Rails Group -->
       <Entity ID="6001" Image="Backgrounds/pit_gehenna.png" />
       <Entity ID="6001" Variant="1" Image="Backgrounds/pit_gehenna.png" />
@@ -481,7 +481,7 @@
     </Gfx>
   </stage>
   <stage Name="Corpse" BaseGamePath="33.corpse" Stage="7" StageType="4" Pattern="corpse">
-    <Gfx BGPrefix="Backgrounds/07x_corpse">
+    <Gfx BGPrefix="Backgrounds/07x_corpse" Door="Backgrounds/Door_corpse.png">
       <!-- Start Rails Group -->
       <Entity ID="6001" Image="Backgrounds/pit_corpse.png" />
       <Entity ID="6001" Variant="1" Image="Backgrounds/pit_corpse.png" />
@@ -525,7 +525,7 @@
 		</Gfx>
 	</stage> -->
   <stage Name="Home" BaseGamePath="35.home" Stage="13" StageType="0" Pattern="home">
-    <Gfx BGPrefix="Backgrounds/0fx_hallway" />
+    <Gfx BGPrefix="Backgrounds/0fx_hallway" Door="Backgrounds/Door_home.png" />
   </stage>
   <stage Name="Ascent" BaseGamePath="36.backwards" Stage="9" StageType="4" Pattern="backwards">
     <Gfx StageGfx="Basement" />
