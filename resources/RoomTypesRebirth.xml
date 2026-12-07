@@ -15,7 +15,7 @@
   </room>
   <room Name="Mini-Boss Room" Type="6" Icon="UI/roomicons/miniboss.png" ShowInMenu="1" />
   <room Name="Secret Room" Type="7" Icon="UI/roomicons/secret.png" ShowInMenu="1">
-    <Gfx BGPrefix="Backgrounds/0f_secretroom" >
+    <Gfx BGPrefix="Backgrounds/0f_secretroom">
       <Entity ID="1000" Image="Backgrounds/rocks_secretroom.png" />
       <Entity ID="1009" Image="Backgrounds/rocks_secretroom.png" />
       <Entity ID="1000" SubType="1" Image="Backgrounds/rocks_secretroom.png" />
